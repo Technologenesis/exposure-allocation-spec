@@ -41,7 +41,11 @@ theorem allocate_bestBalanced (p : Problem) : BestBalanced (allocate p) := by
   omega
 
 /-- The implementation meets the contract. -/
-def allocateContract : Contract := fun p =>
-  ⟨allocate p, allocate_withinPool p, allocate_withinLimits p,
-    allocate_typeMixWithinBound p, allocate_lineMixWithinBound p,
-    allocate_deploysMaximal p, allocate_bestBalanced p⟩
+def allocateContract : Contract where
+  allocate := allocate
+  withinPool := allocate_withinPool
+  withinLimits := allocate_withinLimits
+  typeMixWithinBound := allocate_typeMixWithinBound
+  lineMixWithinBound := allocate_lineMixWithinBound
+  deploysMaximal := allocate_deploysMaximal
+  bestBalanced := allocate_bestBalanced
