@@ -10,15 +10,19 @@ def WithinLimits {p : Problem} (x : Allocation p) : Prop :=
 
 /-- The asset-type mix is within the asset-type tolerance of its ratios: the
 total distance Σ\|actual share − preferred share\| is at most
-`typeTolerance ÷ RatioScale`. An allocation that deploys nothing meets this
-trivially. -/
+`typeTolerance ÷ RatioScale`.
+@note [scope] An allocation that deploys nothing meets this trivially. The
+implementation cannot dodge it that way: `DeploysMaximal` forbids leaving an asset
+unbought that could still be added. -/
 def TypeMixWithinBound {p : Problem} (x : Allocation p) : Prop :=
   typeImbalance x ≤ p.typeTolerance * deployed x
 
 /-- The credit-line mix is within the credit-line tolerance of its ratios: the
 total distance Σ\|actual share − preferred share\| is at most
-`lineTolerance ÷ RatioScale`. An allocation that deploys nothing meets this
-trivially.
+`lineTolerance ÷ RatioScale`.
+@note [scope] An allocation that deploys nothing meets this trivially. The
+implementation cannot dodge it that way: `DeploysMaximal` forbids leaving an asset
+unbought that could still be added.
 @note [guarantee] Both mixes have their own hard bound, so asset-type balance is
 never bought by abandoning the credit-line mix, or the reverse. Priority between
 them only applies inside both bounds (see `BestBalanced`). -/
@@ -36,7 +40,11 @@ would break the pool, that line's limit, or a mix tolerance.
 additions only. Because the mix tolerances are not monotone, an allocation can be
 stuck here even though buying two assets together would stay within the bounds.
 Maximum deployment (no feasible allocation deploys more) was rejected as a
-knapsack-hard requirement. -/
+knapsack-hard requirement.
+@note [scope] Says nothing about assets already bought, so buying every asset meets
+it trivially. The implementation cannot dodge it that way: the pool, limit and mix
+laws allow buying everything only when doing so is feasible, and then nothing is
+left to add. -/
 def DeploysMaximal {p : Problem} (x : Allocation p) : Prop :=
   ∀ i l, x.buyer i = none → ¬ Feasible (withPurchase x i l)
 
@@ -50,7 +58,12 @@ Imbalance is measured as a sum of absolute gaps (L1). Squared gaps and max-min
 fill were the alternatives; L1 stays exact in integers and matches the tolerances.
 @note [assumption] Asset types rank strictly ahead of credit lines: any
 improvement to the asset-type mix outweighs any loss on the credit-line mix,
-within `LineMixWithinBound`. -/
+within `LineMixWithinBound`.
+@note [scope] Compares only against feasible allocations that deploy exactly as
+much. That set is never empty, since the allocation itself is in it, so the law
+always bites. The implementation does choose the amount compared at;
+`DeploysMaximal` stops it settling for one that a single further purchase would
+raise. -/
 def BestBalanced {p : Problem} (x : Allocation p) : Prop :=
   ∀ y : Allocation p, Feasible y → deployed y = deployed x →
     BalancedAtLeastAsWellAs x y
