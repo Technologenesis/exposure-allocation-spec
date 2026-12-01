@@ -26,8 +26,9 @@ def RanksAtLeast {p : Problem} (x y : Allocation p) : Prop :=
 instance {p : Problem} (x y : Allocation p) : Decidable (RanksAtLeast x y) := by
   unfold RanksAtLeast; infer_instance
 
-/-- Scan `js`, keeping the current best admitted candidate `c`; a new admitted
-candidate replaces it only when `c` does not dominate it. -/
+/-- Reading `dom x y` as "`x` ranks at least as high as `y`": the highest-ranked
+element of `js` that passes `ok`, or the incumbent `c` when none does — so `none`
+when there is no incumbent either. Ties go to the earliest. -/
 def pickBest {α : Type} (ok : α → Bool) (dom : α → α → Bool) : Option α → List α → Option α
   | c, [] => c
   | none, j :: js => pickBest ok dom (if ok j then some j else none) js
@@ -47,7 +48,7 @@ def buyerOptions (m : Nat) : List (Option (Fin m)) :=
 def candidates (p : Problem) : List (Allocation p) :=
   (allChoices (buyerOptions p.lineCount) p.assetCount).map Allocation.mk
 
-/-- The feasibility test, computed. -/
+/-- `Feasible x`, decided. -/
 def isFeasible {p : Problem} (x : Allocation p) : Bool :=
   decide (deployed x ≤ p.pool) &&
     (List.finRange p.lineCount).all (fun l => decide (lineSpend x l ≤ p.limit l)) &&
